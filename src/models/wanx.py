@@ -280,29 +280,33 @@ class WanxModel(VideoGenModel):
                 temp_url_resolver = self._build_dashscope_temp_url_resolver(resolver_model)
 
                 image_ref = img_path or img_url
-                if image_ref:
+                if not image_ref:
+                    raise ValueError(
+                        f"Model '{final_model_name}' is an Image-to-Video (I2V) model and "
+                        f"requires an input image. Please provide an image via input_media."
+                    )
+                resolved_image = resolve_media_input(
+                    image_ref,
+                    model_name=resolver_model,
+                    modality="image",
+                    backend=backend,
+                    uploader=uploader,
+                    dashscope_temp_url_resolver=temp_url_resolver,
+                )
+                # For Wan I2V, keep local no-OSS image inputs URL-based just like audio/video
+                # (oss:// + X-DashScope-OssResourceResolve), not data URIs.
+                if resolved_image.value.startswith("data:image/"):
                     resolved_image = resolve_media_input(
                         image_ref,
                         model_name=resolver_model,
-                        modality="image",
+                        modality="reference_video",
                         backend=backend,
                         uploader=uploader,
                         dashscope_temp_url_resolver=temp_url_resolver,
                     )
-                    # For Wan I2V, keep local no-OSS image inputs URL-based just like audio/video
-                    # (oss:// + X-DashScope-OssResourceResolve), not data URIs.
-                    if resolved_image.value.startswith("data:image/"):
-                        resolved_image = resolve_media_input(
-                            image_ref,
-                            model_name=resolver_model,
-                            modality="reference_video",
-                            backend=backend,
-                            uploader=uploader,
-                            dashscope_temp_url_resolver=temp_url_resolver,
-                        )
 
-                    img_url = resolved_image.value
-                    self._merge_media_headers(extra_media_headers, resolved_image.headers)
+                img_url = resolved_image.value
+                self._merge_media_headers(extra_media_headers, resolved_image.headers)
 
                 if audio_url:
                     resolved_audio = resolve_media_input(
@@ -433,17 +437,21 @@ class WanxModel(VideoGenModel):
                 if final_model_name == 'happyhorse-1.0-i2v':
                     # I2V: first_frame image
                     image_ref = img_path or img_url
-                    if image_ref:
-                        resolved = resolve_media_input(
-                            image_ref,
-                            model_name=resolver_model,
-                            modality="image",
-                            backend=backend,
-                            uploader=uploader,
-                            dashscope_temp_url_resolver=temp_url_resolver,
+                    if not image_ref:
+                        raise ValueError(
+                            f"Model 'happyhorse-1.0-i2v' is an Image-to-Video (I2V) model and "
+                            f"requires an input image. Please provide an image via input_media."
                         )
-                        media = [{"type": "first_frame", "url": resolved.value}]
-                        self._merge_media_headers(extra_media_headers, resolved.headers)
+                    resolved = resolve_media_input(
+                        image_ref,
+                        model_name=resolver_model,
+                        modality="image",
+                        backend=backend,
+                        uploader=uploader,
+                        dashscope_temp_url_resolver=temp_url_resolver,
+                    )
+                    media = [{"type": "first_frame", "url": resolved.value}]
+                    self._merge_media_headers(extra_media_headers, resolved.headers)
 
                 elif final_model_name == 'happyhorse-1.0-r2v':
                     # R2V: reference images (1-9)
