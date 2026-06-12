@@ -87,6 +87,12 @@ logs/
 *.pem
 *.key
 !*.pub.key
+scripts/export-keys.sh
+
+# Local environment snapshots
+Miniconda3-*-Linux-x86_64.sh
+conda_packages.txt
+pip_packages.txt
 
 # Project outputs
 static/output/

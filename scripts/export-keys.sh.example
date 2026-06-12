@@ -1,0 +1,20 @@
+#!/bin/bash
+# ===============================
+# LumenX API Keys 导出脚本 (模板)
+# ===============================
+# 复制此文件为 export-keys.sh，填入真实密钥。
+# 启动前执行: source scripts/export-keys.sh
+#
+# 注意: export-keys.sh 已在 .gitignore 中，不会被提交到仓库。
+# ===============================
+
+export DASHSCOPE_API_KEY="your_dashscope_api_key_here"
+export ALIBABA_CLOUD_ACCESS_KEY_ID="your_aliyun_access_key_id_here"
+export ALIBABA_CLOUD_ACCESS_KEY_SECRET="your_aliyun_access_key_secret_here"
+export KLING_ACCESS_KEY="your_kling_access_key_here"
+export KLING_SECRET_KEY="your_kling_secret_key_here"
+export VIDU_API_KEY="your_vidu_api_key_here"
+export MULEROUTER_API_KEY="your_mulerouter_api_key_here"
+export OPENAI_API_KEY="your_openai_api_key_here"
+
+echo "[lumenx] API keys exported to environment."
