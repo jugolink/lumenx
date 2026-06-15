@@ -1,20 +1,40 @@
-version: "3.8"
-
 services:
   backend:
     build:
       context: .
       dockerfile: Dockerfile.backend
     container_name: lumenx-backend
-    env_file:
-      - .env
     environment:
-      - NO_PROXY=*.aliyuncs.com,localhost,127.0.0.1
+      # ── 必需配置 ──
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY}
+      # ── 阿里云 / OSS (可选) ──
+      ALIBABA_CLOUD_ACCESS_KEY_ID: ${ALIBABA_CLOUD_ACCESS_KEY_ID:-}
+      ALIBABA_CLOUD_ACCESS_KEY_SECRET: ${ALIBABA_CLOUD_ACCESS_KEY_SECRET:-}
+      OSS_BUCKET_NAME: ${OSS_BUCKET_NAME:-}
+      OSS_ENDPOINT: ${OSS_ENDPOINT:-}
+      OSS_BASE_PATH: ${OSS_BASE_PATH:-}
+      # ── 第三方模型 (可选) ──
+      KLING_ACCESS_KEY: ${KLING_ACCESS_KEY:-}
+      KLING_SECRET_KEY: ${KLING_SECRET_KEY:-}
+      VIDU_API_KEY: ${VIDU_API_KEY:-}
+      MULEROUTER_API_KEY: ${MULEROUTER_API_KEY:-}
+      MULEROUTER_SITE: ${MULEROUTER_SITE:-}
+      # ── LLM 适配 (可选) ──
+      LLM_PROVIDER: ${LLM_PROVIDER:-dashscope}
+      # ── 代理 ──
+      NO_PROXY: "*.aliyuncs.com,localhost,127.0.0.1"
+      no_proxy: "*.aliyuncs.com,localhost,127.0.0.1"
     volumes:
       - ./output:/app/output
     ports:
       - "17177:17177"
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:17177/docs')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
   frontend:
     build:
@@ -22,7 +42,8 @@ services:
       dockerfile: Dockerfile.frontend
     container_name: lumenx-frontend
     ports:
-      - "3000:80"
+      - "34452:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     restart: unless-stopped
