@@ -21,6 +21,10 @@ services:
       MULEROUTER_SITE: ${MULEROUTER_SITE:-}
       # ── LLM 适配 (可选) ──
       LLM_PROVIDER: ${LLM_PROVIDER:-dashscope}
+      # OpenAI 兼容接口 (DeepSeek 等)
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.deepseek.com/v1}
+      OPENAI_MODEL: ${OPENAI_MODEL:-deepseek-v4-flash}
       # ── 代理 ──
       NO_PROXY: "*.aliyuncs.com,localhost,127.0.0.1"
       no_proxy: "*.aliyuncs.com,localhost,127.0.0.1"
